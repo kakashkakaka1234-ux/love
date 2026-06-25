@@ -1,0 +1,211 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя ❤️</title>
+    <style>
+        /* Обнуление отступов и абсолютно черный фон */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000000;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* Холст для падающих букв на весь экран */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Контейнер для центрирования окон */
+        .container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Стиль неоновых карточек */
+        .neon-card {
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid #00f0ff;
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 0 15px #00f0ff, inset 0 0 15px #00f0ff;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Неоновый заголовок "Ты готова?" */
+        h1 {
+            color: #00f0ff;
+            font-size: 32px;
+            margin-top: 0;
+            margin-bottom: 35px;
+            text-shadow: 0 0 5px #00f0ff, 0 0 15px #00f0ff;
+            letter-spacing: 1px;
+        }
+
+        /* Группа кнопок */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* Неоновые кнопки ДА и ДА */
+        .btn {
+            background: transparent;
+            color: #ff007f;
+            border: 2px solid #ff007f;
+            padding: 12px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(255, 0, 127, 0.3);
+            text-shadow: 0 0 4px #ff007f;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #ff007f;
+            color: #000;
+            box-shadow: 0 0 20px #ff007f, 0 0 30px #ff007f;
+            text-shadow: none;
+            transform: scale(1.05);
+        }
+
+        /* Второе окно: Финальное послание */
+        .final-text {
+            color: #ff007f;
+            font-size: 24px;
+            font-weight: bold;
+            line-height: 1.6;
+            margin: 0;
+            text-shadow: 0 0 8px #ff007f, 0 0 20px #ff007f;
+            word-wrap: break-word;
+        }
+
+        /* Переключение классов видимости */
+        .hidden {
+            display: none;
+            opacity: 0;
+        }
+
+        /* Изменение рамки финального окна на розовый неон */
+        .final-border {
+            border-color: #ff007f !important;
+            box-shadow: 0 0 20px #ff007f, inset 0 0 20px #ff007f !important;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="container">
+        
+        <div id="step1" class="neon-card">
+            <h1>Ты готова?</h1>
+            <div class="btn-group">
+                <button class="btn" onclick="proceed()">Да</button>
+                <button class="btn" onclick="proceed()">Да</button>
+            </div>
+        </div>
+
+        <div id="step2" class="neon-card hidden">
+            <p class="final-text">
+              к сожалению, я не рядом, дабы обнять и поцеловать,что могло бы повлиять на твою улыбку, но я надеюсь, что подобного рода действия хоть чуть-чуть помогут твоей улыбке появится на твоём лице, прелесть моя. я тебя безумно сильно люблю и я рядом). <br>всё будет хорошо.<br>улыбнись, пожалуйста.
+            </p>
+        </div>
+
+    </div>
+[26.06.2026 1:07] JK.`: <script>
+        // --- 1. Скрипт переключения окон ---
+        function proceed() {
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            
+            step1.classList.add('hidden');
+            step2.classList.remove('hidden');
+            step2.classList.add('final-border');
+        }
+
+        // --- 2. Скрипт неонового дождя "i love you" ---
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Подгоняем размер холста под экран
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const text = "i love you";
+        const fontSize = 14;
+        
+        // Вычисляем количество колонок
+        let columns = Math.floor(canvas.width / 25); 
+        const rainDrops = [];
+
+        // Инициализируем капли на случайных позициях по высоте Y
+        for (let x = 0; x < columns; x++) {
+            rainDrops[x] = Math.random() * -100; 
+        }
+
+        function drawMatrix() {
+            // Рисуем полупрозрачный черный фон для эффекта плавного затухания (шлейфа)
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Настройка шрифта и неонового розового цвета
+            ctx.font = 'bold ' + fontSize + 'px monospace';
+            ctx.fillStyle = '#ff007f';
+            
+            // Добавляем легкое свечение падающим буквам
+            ctx.shadowBlur = 5;
+            ctx.shadowColor = '#ff007f';
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                // Координаты для отрисовки текста
+                const x = i * 35; 
+                const y = rainDrops[i] * fontSize;
+
+                ctx.fillText(text, x, y);
+
+                // Если текст ушел за экран, возвращаем его наверх с рандомной задержкой
+                if (y > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                
+                // Скорость падения капли
+                rainDrops[i] += 0.75;
+            }
+        }
+
+        // Запуск анимации дождя (примерно 60 кадров в секунду)
+        setInterval(drawMatrix, 33);
+    </script>
+</body>
+</html>
